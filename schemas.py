@@ -29,6 +29,7 @@ class PatientCreate(BaseModel):
 class PatientResponse(BaseModel):
     id: int
     name: str
+    age: int
     gender: GenderEnum
     phone: str
     address: Optional[str]
