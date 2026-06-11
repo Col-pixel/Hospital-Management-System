@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hospital Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --teal:#0F6E56;--teal-2:#1D9E75;--teal-5:#E1F5EE;
+  --coral:#993C1D;--coral-2:#D85A30;--coral-5:#FAECE7;
+  --blue:#185FA5;--blue-2:#378ADD;--blue-5:#E6F1FB;
+  --amber:#854F0B;--amber-2:#BA7517;--amber-5:#FAEEDA;
+  --red:#A32D2D;--red-2:#E24B4A;--red-5:#FCEBEB;
+  --gray-1:#2C2C2A;--gray-2:#444441;--gray-3:#5F5E5A;
+  --gray-4:#888780;--gray-5:#B4B2A9;--gray-6:#D3D1C7;
+  --gray-7:#F1EFE8;--gray-8:#F8F7F4;--white:#ffffff;
+  --r-sm:6px;--r-md:10px;--r-lg:14px;--r-xl:20px;
+  --shadow:0 1px 3px rgba(0,0,0,0.07),0 1px 2px rgba(0,0,0,0.05);
+  --shadow-md:0 4px 12px rgba(0,0,0,0.08),0 2px 4px rgba(0,0,0,0.04);
+}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--gray-8);color:var(--gray-1);display:flex;min-height:100vh;font-size:14px}
+
+/* ── SIDEBAR ── */
+.sidebar{width:220px;background:var(--white);border-right:1px solid var(--gray-6);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100}
+.logo{padding:20px 16px 14px;border-bottom:1px solid var(--gray-7)}
+.logo-wrap{display:flex;align-items:center;gap:10px}
+.logo-icon{width:34px;height:34px;background:var(--teal);border-radius:10px;display:flex;align-items:center;justify-content:center}
+.logo-icon svg{width:18px;height:18px;stroke:#fff;fill:none;stroke-width:2.2}
+.logo-name{font-size:16px;font-weight:600;color:var(--gray-1);line-height:1}
+.logo-tag{font-size:10px;color:var(--gray-4);font-weight:400;margin-top:2px}
+.nav{padding:10px;flex:1;overflow-y:auto}
+.nav-group-label{font-size:9px;font-weight:600;color:var(--gray-5);letter-spacing:.1em;text-transform:uppercase;padding:10px 8px 4px}
+.nav-btn{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r-sm);border:none;background:none;width:100%;text-align:left;font-family:inherit;font-size:13px;font-weight:400;color:var(--gray-3);cursor:pointer;transition:all .15s}
+.nav-btn svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.8;flex-shrink:0}
+.nav-btn:hover{background:var(--gray-7);color:var(--gray-1)}
+.nav-btn.active{background:var(--teal-5);color:var(--teal);font-weight:500}
+.sidebar-foot{padding:14px 16px;border-top:1px solid var(--gray-7)}
+.api-pill{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--gray-4)}
+.api-dot{width:7px;height:7px;border-radius:50%;background:var(--gray-6);flex-shrink:0;transition:background .3s}
+.api-dot.on{background:var(--teal-2)}
+.api-dot.off{background:var(--red-2)}
+
+/* ── MAIN ── */
+.main{margin-left:220px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{background:var(--white);border-bottom:1px solid var(--gray-6);padding:14px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.page-ttl{font-size:15px;font-weight:600;color:var(--gray-1)}
+.page-sub{font-size:12px;color:var(--gray-4);margin-top:1px}
+.topbar-right{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:var(--r-sm);font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:all .15s;line-height:1}
+.btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.2}
+.btn-primary{background:var(--teal);color:#fff}
+.btn-primary:hover{background:var(--teal-2)}
+.btn-outline{background:transparent;color:var(--gray-3);border-color:var(--gray-6)}
+.btn-outline:hover{background:var(--gray-7);color:var(--gray-1)}
+.content{padding:24px;flex:1}
+
+/* ── SECTIONS ── */
+.section{display:none}
+.section.active{display:block}
+
+/* ── STATS ── */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.stat{background:var(--white);border-radius:var(--r-lg);border:1px solid var(--gray-6);padding:18px;box-shadow:var(--shadow)}
+.stat-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.stat-icon svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:2}
+.stat-icon.t{background:var(--teal-5);color:var(--teal)}
+.stat-icon.b{background:var(--blue-5);color:var(--blue-2)}
+.stat-icon.a{background:var(--amber-5);color:var(--amber-2)}
+.stat-icon.c{background:var(--coral-5);color:var(--coral-2)}
+.stat-lbl{font-size:11px;color:var(--gray-4);font-weight:500;margin-bottom:4px}
+.stat-val{font-size:26px;font-weight:600;color:var(--gray-1);line-height:1}
+
+/* ── CARD ── */
+.card{background:var(--white);border-radius:var(--r-lg);border:1px solid var(--gray-6);box-shadow:var(--shadow);overflow:hidden;margin-bottom:20px}
+.card-hd{padding:14px 18px;border-bottom:1px solid var(--gray-7);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.card-ttl{font-size:13px;font-weight:600}
+.card-hd-right{display:flex;align-items:center;gap:8px}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* ── SEARCH ── */
+.search{display:flex;align-items:center;gap:7px;background:var(--gray-8);border:1px solid var(--gray-6);border-radius:var(--r-sm);padding:6px 10px}
+.search svg{width:13px;height:13px;stroke:var(--gray-4);fill:none;stroke-width:2;flex-shrink:0}
+.search input{border:none;background:none;outline:none;font-family:inherit;font-size:12px;color:var(--gray-1);width:150px}
+.search input::placeholder{color:var(--gray-5)}
+
+/* ── TABLE ── */
+table{width:100%;border-collapse:collapse}
+thead tr{border-bottom:1px solid var(--gray-7)}
+th{font-size:10px;font-weight:600;color:var(--gray-4);text-transform:uppercase;letter-spacing:.06em;padding:10px 18px;text-align:left}
+td{padding:11px 18px;font-size:12.5px;color:var(--gray-1);border-bottom:1px solid var(--gray-7);vertical-align:middle}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover{background:var(--gray-8)}
+.st-row td{text-align:center;padding:30px;color:var(--gray-5);font-size:12px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--gray-6);border-top-color:var(--teal-2);border-radius:50%;animation:spin .7s linear infinite;margin-right:6px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600}
+.badge-teal{background:var(--teal-5);color:var(--teal)}
+.badge-blue{background:var(--blue-5);color:var(--blue)}
+.badge-coral{background:var(--coral-5);color:var(--coral)}
+.badge-amber{background:var(--amber-5);color:var(--amber)}
+.badge-green{background:#EAF3DE;color:#27500A}
+.badge-gray{background:var(--gray-7);color:var(--gray-3)}
+
+/* ── AVATAR ── */
+.av-cell{display:flex;align-items:center;gap:9px}
+.av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;flex-shrink:0}
+
+/* ── ICON BTN ── */
+.ib{width:26px;height:26px;border-radius:var(--r-sm);border:1px solid var(--gray-6);background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--gray-4);transition:all .15s}
+.ib:hover{background:var(--gray-7);color:var(--gray-1)}
+.ib.del:hover{background:var(--red-5);color:var(--red-2);border-color:transparent}
+.ib svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+.act-wrap{display:flex;gap:5px}
+
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(44,44,42,.5);z-index:200;align-items:center;justify-content:center}
+.overlay.open{display:flex}
+.modal{background:var(--white);border-radius:var(--r-xl);width:460px;max-width:96vw;box-shadow:var(--shadow-md)}
+.modal-hd{padding:18px 20px;border-bottom:1px solid var(--gray-7);display:flex;align-items:center;justify-content:space-between}
+.modal-ttl{font-size:14px;font-weight:600}
+.modal-bd{padding:20px}
+.modal-ft{padding:14px 20px;border-top:1px solid var(--gray-7);display:flex;justify-content:flex-end;gap:8px}
+
+/* ── FORM ── */
+.fg{margin-bottom:14px}
+.fl{display:block;font-size:10px;font-weight:600;color:var(--gray-4);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.fi,.fs{width:100%;padding:8px 11px;border:1px solid var(--gray-6);border-radius:var(--r-sm);font-family:inherit;font-size:13px;color:var(--gray-1);background:var(--white);outline:none;transition:border-color .15s}
+.fi:focus,.fs:focus{border-color:var(--teal-2)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:20px;right:20px;padding:11px 16px;border-radius:var(--r-md);font-size:12px;font-weight:500;z-index:999;display:none;align-items:center;gap:8px;box-shadow:var(--shadow-md);max-width:300px}
+.toast.show{display:flex}
+.toast svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.5;flex-shrink:0}
+.toast.ok{background:var(--teal);color:#fff}
+.toast.err{background:var(--red-2);color:#fff}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ SIDEBAR ═══════════════ -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-wrap">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+      </div>
+      <div>
+        <div class="logo-name">MediCore</div>
+        <div class="logo-tag">Hospital System</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-group-label">Overview</div>
+    <button class="nav-btn active" onclick="goTo('dashboard',this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </button>
+    <div class="nav-group-label">Records</div>
+    <button class="nav-btn" onclick="goTo('doctors',this)">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+      Doctors
+    </button>
+    <button class="nav-btn" onclick="goTo('patients',this)">
+      <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Patients
+    </button>
+    <button class="nav-btn" onclick="goTo('appointments',this)">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Appointments
+    </button>
+  </nav>
+
+  <div class="sidebar-foot">
+    <div class="api-pill">
+      <div class="api-dot" id="aDot"></div>
+      <span id="aTxt">Checking...</span>
+    </div>
+  </div>
+</aside>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<main class="main">
+  <div class="topbar">
+    <div>
+      <div class="page-ttl" id="pgTtl">Dashboard</div>
+      <div class="page-sub" id="pgSub">Overview of your hospital system</div>
+    </div>
+    <div class="topbar-right">
+      <button class="btn btn-primary" id="addBtn" style="display:none" onclick="openAdd()">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span id="addLbl">Add</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <section class="section active" id="sec-dashboard">
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-icon t"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg></div>
+          <div class="stat-lbl">Total Doctors</div>
+          <div class="stat-val" id="s-docs">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon b"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+          <div class="stat-lbl">Total Patients</div>
+          <div class="stat-val" id="s-pats">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon a"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+          <div class="stat-lbl">Appointments</div>
+          <div class="stat-val" id="s-appts">—</div>
+        </div>
+        <div class="stat">
+          <div class="stat-icon c"><svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+          <div class="stat-lbl">API Status</div>
+          <div class="stat-val" style="font-size:14px;padding-top:6px" id="s-api">—</div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="card">
+          <div class="card-hd"><span class="card-ttl">Recent Doctors</span></div>
+          <table>
+            <thead><tr><th>Name</th><th>Specialty</th></tr></thead>
+            <tbody id="dash-docs"><tr class="st-row"><td colspan="2"><span class="spin"></span>Loading...</td></tr></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-hd"><span class="card-ttl">Recent Appointments</span></div>
+          <table>
+            <thead><tr><th>Doctor</th><th>Patient</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody id="dash-appts"><tr class="st-row"><td colspan="4"><span class="spin"></span>Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DOCTORS -->
+    <section class="section" id="sec-doctors">
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-ttl">All Doctors</span>
+          <div class="card-hd-right">
+            <div class="search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" placeholder="Search doctors..." id="docSrch" oninput="filterDocs()">
+            </div>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Name</th><th>Specialty</th><th>Phone</th><th>Email</th><th>Action</th></tr></thead>
+          <tbody id="docs-body"><tr class="st-row"><td colspan="5"><span class="spin"></span>Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PATIENTS -->
+    <section class="section" id="sec-patients">
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-ttl">All Patients</span>
+          <div class="card-hd-right">
+            <div class="search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" placeholder="Search patients..." id="patSrch" oninput="filterPats()">
+            </div>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Name</th><th>Age</th><th>Gender</th><th>Phone</th><th>Address</th><th>Action</th></tr></thead>
+          <tbody id="pats-body"><tr class="st-row"><td colspan="6"><span class="spin"></span>Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- APPOINTMENTS -->
+    <section class="section" id="sec-appointments">
+      <div class="card">
+        <div class="card-hd">
+          <span class="card-ttl">All Appointments</span>
+          <div class="card-hd-right">
+            <select class="fs" id="apptFilter" onchange="filterAppts()" style="width:140px;padding:6px 10px;font-size:12px">
+              <option value="">All statuses</option>
+              <option value="scheduled">Scheduled</option>
+              <option value="completed">Completed</option>
+              <option value="cancelled">Cancelled</option>
+            </select>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Doctor</th><th>Patient</th><th>Date</th><th>Reason</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="appts-body"><tr class="st-row"><td colspan="6"><span class="spin"></span>Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<!-- ═══════════════ DOCTOR MODAL ═══════════════ -->
+<div class="overlay" id="docModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <span class="modal-ttl">Add New Doctor</span>
+      <button class="ib" onclick="closeModal('docModal')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-bd">
+      <div class="frow">
+        <div class="fg"><label class="fl">Full Name</label><input class="fi" id="d-name" placeholder="Dr. Jane Smith"></div>
+        <div class="fg"><label class="fl">Specialty</label><input class="fi" id="d-spec" placeholder="Cardiology"></div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Phone</label><input class="fi" id="d-phone" placeholder="+254700000000"></div>
+        <div class="fg"><label class="fl">Email</label><input class="fi" id="d-email" type="email" placeholder="doc@hospital.com"></div>
+      </div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline" onclick="closeModal('docModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addDoctor()">Save Doctor</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PATIENT MODAL ═══════════════ -->
+<div class="overlay" id="patModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <span class="modal-ttl">Add New Patient</span>
+      <button class="ib" onclick="closeModal('patModal')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-bd">
+      <div class="frow">
+        <div class="fg"><label class="fl">Full Name</label><input class="fi" id="p-name" placeholder="John Kamau"></div>
+        <div class="fg"><label class="fl">Age</label><input class="fi" id="p-age" type="number" placeholder="30" min="0"></div>
+      </div>
+      <div class="frow">
+        <div class="fg">
+          <label class="fl">Gender</label>
+          <select class="fs" id="p-gender">
+            <option value="">Select...</option>
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="fg"><label class="fl">Phone</label><input class="fi" id="p-phone" placeholder="+254700000000"></div>
+      </div>
+      <div class="fg"><label class="fl">Address</label><input class="fi" id="p-addr" placeholder="123 Ngong Road, Nairobi"></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline" onclick="closeModal('patModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addPatient()">Save Patient</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ APPOINTMENT MODAL ═══════════════ -->
+<div class="overlay" id="apptModal">
+  <div class="modal">
+    <div class="modal-hd">
+      <span class="modal-ttl">Book Appointment</span>
+      <button class="ib" onclick="closeModal('apptModal')"><svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    </div>
+    <div class="modal-bd">
+      <div class="frow">
+        <div class="fg">
+          <label class="fl">Doctor</label>
+          <select class="fs" id="a-doc"><option value="">Select doctor...</option></select>
+        </div>
+        <div class="fg">
+          <label class="fl">Patient</label>
+          <select class="fs" id="a-pat"><option value="">Select patient...</option></select>
+        </div>
+      </div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Date</label><input class="fi" id="a-date" type="date"></div>
+        <div class="fg">
+          <label class="fl">Status</label>
+          <select class="fs" id="a-status">
+            <option value="scheduled">Scheduled</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg"><label class="fl">Reason</label><input class="fi" id="a-reason" placeholder="General checkup, follow-up..."></div>
+    </div>
+    <div class="modal-ft">
+      <button class="btn btn-outline" onclick="closeModal('apptModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="addAppt()">Book Appointment</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TOAST ═══════════════ -->
+<div class="toast" id="toast">
+  <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+  <span id="toastMsg">Done</span>
+</div>
+
+<!-- ═══════════════ JAVASCRIPT ═══════════════ -->
+<script>
+  const API = 'http://127.0.0.1:8000';
+  let allDocs = [], allPats = [], allAppts = [];
+  let curSec = 'dashboard';
+
+  // Avatar color palette — generates consistent colors per name
+  const avColors = [
+    ['#E1F5EE','#085041'],['#E6F1FB','#0C447C'],
+    ['#FAECE7','#712B13'],['#FAEEDA','#633806'],
+    ['#EAF3DE','#27500A'],['#FBEAF0','#72243E']
+  ];
+  const avColor  = n => avColors[n.charCodeAt(0) % avColors.length];
+  const initials = n => n.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+
+  // ── TOAST ──────────────────────────────────────────────
+  function toast(msg, type = 'ok') {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.className = 'toast show ' + type;
+    setTimeout(() => t.className = 'toast', 3200);
+  }
+
+  // ── API STATUS CHECK ────────────────────────────────────
+  async function checkAPI() {
+    const dot = document.getElementById('aDot');
+    const txt = document.getElementById('aTxt');
+    try {
+      const r = await fetch(API + '/');
+      if (r.ok) {
+        dot.className = 'api-dot on';
+        txt.textContent = 'API Online';
+        document.getElementById('s-api').textContent = 'Online';
+      }
+    } catch {
+      dot.className = 'api-dot off';
+      txt.textContent = 'API Offline';
+      document.getElementById('s-api').textContent = 'Offline';
+    }
+  }
+
+  // ── FETCH DOCTORS ───────────────────────────────────────
+  async function fetchDocs() {
+    try {
+      const r = await fetch(API + '/doctors/');
+      allDocs = await r.json();
+      renderDocs(allDocs);
+      renderDashDocs(allDocs.slice(0, 5));
+      document.getElementById('s-docs').textContent = allDocs.length;
+      populateDocSelect();
+    } catch {
+      document.getElementById('docs-body').innerHTML =
+        `<tr class="st-row"><td colspan="5">Cannot connect to API</td></tr>`;
+    }
+  }
+
+  // ── FETCH PATIENTS ──────────────────────────────────────
+  async function fetchPats() {
+    try {
+      const r = await fetch(API + '/patients/');
+      allPats = await r.json();
+      renderPats(allPats);
+      document.getElementById('s-pats').textContent = allPats.length;
+      populatePatSelect();
+    } catch {
+      document.getElementById('pats-body').innerHTML =
+        `<tr class="st-row"><td colspan="6">Cannot connect to API</td></tr>`;
+    }
+  }
+
+  // ── FETCH APPOINTMENTS ──────────────────────────────────
+  async function fetchAppts() {
+    try {
+      const r = await fetch(API + '/appointments/');
+      allAppts = await r.json();
+      renderAppts(allAppts);
+      renderDashAppts(allAppts.slice(0, 5));
+      document.getElementById('s-appts').textContent = allAppts.length;
+    } catch {
+      document.getElementById('appts-body').innerHTML =
+        `<tr class="st-row"><td colspan="6">Add the appointments router to your FastAPI first</td></tr>`;
+      document.getElementById('dash-appts').innerHTML =
+        `<tr class="st-row"><td colspan="4">No data</td></tr>`;
+      document.getElementById('s-appts').textContent = '0';
+    }
+  }
+
+  // ── POPULATE SELECTS IN APPOINTMENT MODAL ──────────────
+  function populateDocSelect() {
+    document.getElementById('a-doc').innerHTML =
+      '<option value="">Select doctor...</option>' +
+      allDocs.map(d => `<option value="${d.id}">${d.name}</option>`).join('');
+  }
+
+  function populatePatSelect() {
+    document.getElementById('a-pat').innerHTML =
+      '<option value="">Select patient...</option>' +
+      allPats.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+  }
+
+  // ── RENDER: DASHBOARD DOCTORS ──────────────────────────
+  function renderDashDocs(docs) {
+    const el = document.getElementById('dash-docs');
+    if (!docs.length) {
+      el.innerHTML = `<tr><td colspan="2" style="text-align:center;padding:20px;color:var(--gray-5);font-size:12px">No doctors yet</td></tr>`;
+      return;
+    }
+    el.innerHTML = docs.map(d => {
+      const [bg, fg] = avColor(d.name);
+      return `<tr>
+        <td><div class="av-cell">
+          <div class="av" style="background:${bg};color:${fg}">${initials(d.name)}</div>
+          ${d.name}
+        </div></td>
+        <td><span class="badge badge-teal">${d.specialty}</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ── RENDER: DASHBOARD APPOINTMENTS ─────────────────────
+  function renderDashAppts(appts) {
+    const el = document.getElementById('dash-appts');
+    if (!appts.length) {
+      el.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:20px;color:var(--gray-5);font-size:12px">No appointments yet</td></tr>`;
+      return;
+    }
+    const sb = { scheduled:'badge-blue', completed:'badge-green', cancelled:'badge-coral' };
+    el.innerHTML = appts.map(a => `<tr>
+      <td style="font-size:11px">${a.doctor?.name || '—'}</td>
+      <td style="font-size:11px">${a.patient?.name || '—'}</td>
+      <td style="font-size:11px;color:var(--gray-4)">${a.date}</td>
+      <td><span class="badge ${sb[a.status] || 'badge-gray'}">${a.status}</span></td>
+    </tr>`).join('');
+  }
+
+  // ── RENDER: DOCTORS TABLE ───────────────────────────────
+  function renderDocs(docs) {
+    const el = document.getElementById('docs-body');
+    if (!docs.length) {
+      el.innerHTML = `<tr class="st-row"><td colspan="5">No doctors registered yet</td></tr>`;
+      return;
+    }
+    el.innerHTML = docs.map(d => {
+      const [bg, fg] = avColor(d.name);
+      return `<tr>
+        <td><div class="av-cell">
+          <div class="av" style="background:${bg};color:${fg}">${initials(d.name)}</div>
+          <strong>${d.name}</strong>
+        </div></td>
+        <td><span class="badge badge-teal">${d.specialty}</span></td>
+        <td>${d.phone}</td>
+        <td style="color:var(--gray-4)">${d.email}</td>
+        <td><div class="act-wrap">
+          <button class="ib del" onclick="delDoc(${d.id})" title="Delete">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          </button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ── RENDER: PATIENTS TABLE ──────────────────────────────
+  function renderPats(pats) {
+    const el = document.getElementById('pats-body');
+    if (!pats.length) {
+      el.innerHTML = `<tr class="st-row"><td colspan="6">No patients registered yet</td></tr>`;
+      return;
+    }
+    const gb = { male:'badge-blue', female:'badge-coral', other:'badge-amber' };
+    el.innerHTML = pats.map(p => {
+      const [bg, fg] = avColor(p.name);
+      return `<tr>
+        <td><div class="av-cell">
+          <div class="av" style="background:${bg};color:${fg}">${initials(p.name)}</div>
+          <strong>${p.name}</strong>
+        </div></td>
+        <td>${p.age} yrs</td>
+        <td><span class="badge ${gb[p.gender] || 'badge-gray'}">${p.gender}</span></td>
+        <td>${p.phone}</td>
+        <td style="color:var(--gray-4);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.address || '—'}</td>
+        <td><div class="act-wrap">
+          <button class="ib del" onclick="delPat(${p.id})" title="Delete">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+          </button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  }
+
+  // ── RENDER: APPOINTMENTS TABLE ──────────────────────────
+  function renderAppts(appts) {
+    const el = document.getElementById('appts-body');
+    if (!appts.length) {
+      el.innerHTML = `<tr class="st-row"><td colspan="6">No appointments yet</td></tr>`;
+      return;
+    }
+    const sb = { scheduled:'badge-blue', completed:'badge-green', cancelled:'badge-coral' };
+    el.innerHTML = appts.map(a => `<tr>
+      <td><strong>${a.doctor?.name || '—'}</strong></td>
+      <td>${a.patient?.name || '—'}</td>
+      <td style="color:var(--gray-4)">${a.date}</td>
+      <td style="color:var(--gray-4);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${a.reason || '—'}</td>
+      <td><span class="badge ${sb[a.status] || 'badge-gray'}">${a.status}</span></td>
+      <td><div class="act-wrap">
+        <button class="ib del" onclick="delAppt(${a.id})" title="Delete">
+          <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        </button>
+      </div></td>
+    </tr>`).join('');
+  }
+
+  // ── SEARCH FILTERS ──────────────────────────────────────
+  function filterDocs() {
+    const q = document.getElementById('docSrch').value.toLowerCase();
+    renderDocs(allDocs.filter(d =>
+      d.name.toLowerCase().includes(q) ||
+      d.specialty.toLowerCase().includes(q) ||
+      d.email.toLowerCase().includes(q)
+    ));
+  }
+
+  function filterPats() {
+    const q = document.getElementById('patSrch').value.toLowerCase();
+    renderPats(allPats.filter(p =>
+      p.name.toLowerCase().includes(q) || p.phone.includes(q)
+    ));
+  }
+
+  function filterAppts() {
+    const q = document.getElementById('apptFilter').value;
+    renderAppts(q ? allAppts.filter(a => a.status === q) : allAppts);
+  }
+
+  // ── NAVIGATION ──────────────────────────────────────────
+  function goTo(sec, btn) {
+    curSec = sec;
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('sec-' + sec).classList.add('active');
+    btn.classList.add('active');
+
+    const map = {
+      dashboard:    ['Dashboard',    'Overview of your hospital system'],
+      doctors:      ['Doctors',      'Manage medical staff'],
+      patients:     ['Patients',     'Manage patient records'],
+      appointments: ['Appointments', 'Schedule and track appointments']
+    };
+    document.getElementById('pgTtl').textContent = map[sec][0];
+    document.getElementById('pgSub').textContent = map[sec][1];
+
+    const ab = document.getElementById('addBtn');
+    const al = document.getElementById('addLbl');
+    if (sec === 'doctors')      { ab.style.display = 'flex'; al.textContent = 'Add Doctor'; }
+    else if (sec === 'patients')      { ab.style.display = 'flex'; al.textContent = 'Add Patient'; }
+    else if (sec === 'appointments')  { ab.style.display = 'flex'; al.textContent = 'Book Appointment'; }
+    else ab.style.display = 'none';
+  }
+
+  // ── MODALS ──────────────────────────────────────────────
+  function openAdd() {
+    if (curSec === 'doctors')           document.getElementById('docModal').classList.add('open');
+    else if (curSec === 'patients')     document.getElementById('patModal').classList.add('open');
+    else if (curSec === 'appointments') {
+      populateDocSelect();
+      populatePatSelect();
+      document.getElementById('apptModal').classList.add('open');
+    }
+  }
+
+  function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+  // Close on overlay click
+  document.querySelectorAll('.overlay').forEach(o =>
+    o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); })
+  );
+
+  // ── ADD DOCTOR ──────────────────────────────────────────
+  async function addDoctor() {
+    const body = {
+      name:      document.getElementById('d-name').value,
+      specialty: document.getElementById('d-spec').value,
+      phone:     document.getElementById('d-phone').value,
+      email:     document.getElementById('d-email').value,
+    };
+    if (!body.name || !body.specialty || !body.phone || !body.email) {
+      toast('Please fill all fields', 'err'); return;
+    }
+    try {
+      const r = await fetch(API + '/doctors/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (r.ok) {
+        closeModal('docModal');
+        toast('Doctor added successfully');
+        ['d-name','d-spec','d-phone','d-email'].forEach(id => document.getElementById(id).value = '');
+        fetchDocs();
+      } else {
+        const e = await r.json();
+        toast(e.detail || 'Error adding doctor', 'err');
+      }
+    } catch { toast('Cannot connect to API', 'err'); }
+  }
+
+  // ── ADD PATIENT ─────────────────────────────────────────
+  async function addPatient() {
+    const body = {
+      name:    document.getElementById('p-name').value,
+      age:     parseInt(document.getElementById('p-age').value),
+      gender:  document.getElementById('p-gender').value,
+      phone:   document.getElementById('p-phone').value,
+      address: document.getElementById('p-addr').value,
+    };
+    if (!body.name || !body.age || !body.gender || !body.phone) {
+      toast('Please fill all required fields', 'err'); return;
+    }
+    try {
+      const r = await fetch(API + '/patients/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (r.ok) {
+        closeModal('patModal');
+        toast('Patient added successfully');
+        ['p-name','p-age','p-phone','p-addr'].forEach(id => document.getElementById(id).value = '');
+        document.getElementById('p-gender').value = '';
+        fetchPats();
+      } else {
+        const e = await r.json();
+        toast(e.detail || 'Error adding patient', 'err');
+      }
+    } catch { toast('Cannot connect to API', 'err'); }
+  }
+
+  // ── BOOK APPOINTMENT ────────────────────────────────────
+  async function addAppt() {
+    const body = {
+      doctor_id:  parseInt(document.getElementById('a-doc').value),
+      patient_id: parseInt(document.getElementById('a-pat').value),
+      date:       document.getElementById('a-date').value,
+      status:     document.getElementById('a-status').value,
+      reason:     document.getElementById('a-reason').value,
+    };
+    if (!body.doctor_id || !body.patient_id || !body.date) {
+      toast('Select doctor, patient and date', 'err'); return;
+    }
+    try {
+      const r = await fetch(API + '/appointments/', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      if (r.ok) {
+        closeModal('apptModal');
+        toast('Appointment booked!');
+        document.getElementById('a-reason').value = '';
+        fetchAppts();
+      } else {
+        const e = await r.json();
+        toast(e.detail || 'Error booking appointment', 'err');
+      }
+    } catch { toast('Cannot connect to API', 'err'); }
+  }
+
+  // ── DELETE FUNCTIONS ────────────────────────────────────
+  async function delDoc(id) {
+    if (!confirm('Delete this doctor?')) return;
+    try {
+      const r = await fetch(API + '/doctors/' + id, { method: 'DELETE' });
+      if (r.ok || r.status === 204) { toast('Doctor deleted'); fetchDocs(); }
+      else toast('Failed to delete', 'err');
+    } catch { toast('Cannot connect to API', 'err'); }
+  }
+
+  async function delPat(id) {
+    if (!confirm('Delete this patient?')) return;
+    try {
+      const r = await fetch(API + '/patients/' + id, { method: 'DELETE' });
+      if (r.ok || r.status === 204) { toast('Patient deleted'); fetchPats(); }
+      else toast('Failed to delete', 'err');
+    } catch { toast('Cannot connect to API', 'err'); }
+  }
+
+  async function delAppt(id) {
+    if (!confirm('Delete this appointment?')) return;
+    try {
+      const r = await fetch(API + '/appointments/' + id, { method: 'DELETE' });
+      if (r.ok || r.status === 204) { toast('Appointment deleted'); fetchAppts(); }
+      else toast('Failed to delete', 'err');
+    } catch { toast('Cannot connect to API', 'err'); }
+  }
+
+  // ── INIT ────────────────────────────────────────────────
+  checkAPI();
+  fetchDocs();
+  fetchPats();
+  fetchAppts();
+</script>
+
+</body>
+</html>
